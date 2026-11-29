@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的記帳本</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="記帳本">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{var t=localStorage.getItem("bk-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--card:#fff;--ink:#2f2d2a;--y:#ead7a4;--b:#7b93a8;--r:#c9705a;--g:#4f8a6a;--mut:#7d786f;--line:#ebe6dc;--kp:#f1ebdf;--gold:#9a7536;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#262421;--ink:#efebe4;--mut:#a39d93;--line:#3a3732;--g:#86c09e;--r:#e08b74;--gold:#d2b277;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#262421;--ink:#efebe4;--mut:#a39d93;--line:#3a3732;--g:#86c09e;--r:#e08b74;--gold:#d2b277;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:500;max-width:480px;margin-inline:auto;padding:0 14px 120px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:22px;font-weight:900}
+.top>button{border:0;background:none;font-size:24px;width:40px;height:40px}
+.mon{position:relative;font-size:21px}.mon input{position:absolute;inset:0;opacity:0;width:100%}
+.sum{display:flex;justify-content:space-between;margin-top:6px}
+.sum b{display:block;font-size:26px;font-weight:900}
+.lab{font-size:15px;font-weight:900;background:linear-gradient(transparent 62%,var(--y) 62%)}
+.lab.bl{background:linear-gradient(transparent 62%,var(--b) 62%)}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:8px -14px 0}
+.car::-webkit-scrollbar{display:none}
+.sl{flex:none;width:100%;scroll-snap-align:center;display:grid;place-items:center;padding:6px 0}
+.rw{position:relative;width:min(70vw,290px);aspect-ratio:1}
+.rw svg{width:100%;height:100%}
+.ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}
+.ct small{font-size:14px;color:var(--mut)}.ct b{font-size:24px}
+.dots{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 14px}.lnk{position:absolute;right:0;border:0;background:none;font-weight:900;font-size:15px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--mut)}
+.dc{border:2.5px solid var(--ink);border-radius:14px;margin-bottom:14px;overflow:hidden;background:var(--card)}
+.dc header{display:flex;justify-content:space-between;padding:12px 14px;font-weight:900;font-size:17px;border-bottom:2.5px solid var(--ink)}
+.dc header b{color:var(--gold)}
+.r2{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1.5px solid var(--line)}
+.r2:last-child{border-bottom:0}
+.nm{flex:1;font-size:17px;font-weight:900}.nm small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.r2 b{font-size:17px}.r2 b.i{color:var(--g)}
+.ic{flex:none;width:44px;height:44px;display:grid;place-items:center}.ic svg{width:100%;height:100%;overflow:visible}
+.empty{padding:30px 10px;text-align:center;color:var(--mut)}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;border:2.5px solid #2b2b2b;background:var(--r);color:#fff;font-size:40px;line-height:1;box-shadow:0 6px 14px rgba(0,0,0,.25);z-index:8}
+.hd{display:flex;justify-content:space-between;font-weight:900;margin:16px 2px 8px}.hd small{color:var(--mut);font-weight:500}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px;border:2.5px solid var(--ink);border-radius:14px}
+.cal .w{text-align:center;font-size:12px;color:var(--mut);font-weight:900}
+.cell{aspect-ratio:1/1.1;border:2px solid transparent;border-radius:8px;background:none;padding:3px 0;font-size:13px;font-weight:900;display:flex;flex-direction:column;align-items:center}
+.cell small{font-size:10px;color:var(--r);font-weight:500}
+.cell[aria-pressed="true"]{border-color:var(--ink);background:var(--y);color:#2b2b2b}
+.cmp{padding:14px 16px;border:2.5px solid var(--ink);border-radius:14px;margin-top:6px}.cmp .big{font-size:30px;font-weight:900}.cmp small{color:var(--mut);font-size:14px}
+.e{color:var(--r)}.i{color:var(--g)}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.st div{border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px}.st small{display:block;color:var(--mut);font-size:13px}.st b{font-size:22px;font-weight:900}
+.cr{padding:10px 14px;border-bottom:1.5px solid var(--line)}.cr:last-child{border-bottom:0}.cr summary{display:flex;justify-content:space-between;font-weight:900;cursor:pointer}
+.bars{margin:8px 0 2px}.bars i{display:block;height:8px;border-radius:4px;margin-bottom:3px;min-width:2px}.leg2{font-size:12px;color:var(--mut)}
+.sr{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0 0}.sr span:nth-child(2){color:var(--mut);margin-left:auto}
+.sheet{position:fixed;inset:0;background:rgba(10,8,25,.5);display:none;z-index:40;align-items:flex-start}
+.sheet.on{display:flex}
+.menu{margin:calc(60px + env(safe-area-inset-top,0px)) 14px 0;background:var(--card);border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;min-width:200px}
+.menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1.5px solid var(--line);background:none;padding:14px 18px;font-weight:900;font-size:17px}
+.ent{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;max-width:480px;margin-inline:auto;padding-top:env(safe-area-inset-top,0px)}
+.ent.on{display:flex}
+.etop{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.etop>button{border:0;background:none;font-size:30px;width:40px;height:40px}
+.seg{display:flex;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:10px 30px;font-weight:900;font-size:18px}
+.seg button[aria-pressed="true"]{background:var(--y);color:#2b2b2b}
+.cg{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px;padding:18px 8px;align-content:start}
+.cg button{border:0;background:none;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cg .ic{width:54px;height:54px}.cg .gh{grid-column:1/-1;font-size:14px;font-weight:900;color:var(--mut);margin:6px 6px 0}
+
+.ib{border-top:2.5px solid var(--ink);padding:10px 12px 8px}
+.ir{display:flex;align-items:center;gap:8px}
+.tag{background:var(--line);padding:4px 8px;border-radius:8px;font-weight:900;font-size:14px}
+.ar{flex:1;min-width:0;font-size:26px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ir input{width:34%;border:0;border-left:2px solid var(--line);padding:8px;background:none;color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:46px;padding:8px 0 2px;font-size:14px;font-weight:900;color:var(--mut)}.chips::-webkit-scrollbar{display:none}.chips small{font-weight:500;color:var(--mut);margin-left:4px}
+.chips button{flex:none;border:0;border-radius:20px;background:var(--line);color:var(--ink);padding:6px 16px;font-weight:900;font-size:15px}
+.chips button[aria-pressed="true"]{background:var(--y);color:#2b2b2b}
+.kp{background:var(--kp);border-top:2.5px solid var(--ink);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));color:#2b2b2b;height:40vh;height:40dvh;display:flex;flex-direction:column}
+.dp{position:relative;display:flex;align-items:center;justify-content:space-between;background:#fff;border:2.5px solid #2b2b2b;border-radius:30px;padding:1px 12px;font-weight:900;font-size:15px;margin-bottom:8px;flex:none}
+.dp button{border:0;background:none;font-size:16px;color:#2b2b2b;width:30px;height:30px}
+.dp label{position:relative}.dp input{position:absolute;inset:0;opacity:0;width:100%}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:6px 8px;justify-items:center;flex:1;min-height:0}
+.pad button{height:100%;aspect-ratio:1;max-width:100%;border-radius:50%;border:2.5px solid #2b2b2b;background:#fff;color:#2b2b2b;font-size:clamp(16px,3.2dvh,26px);font-weight:900;padding:0}
+.pad .op{background:var(--b);color:#fff}
+.pad .ok{grid-column:5;grid-row:3/5;aspect-ratio:auto;width:100%;max-width:70px;border-radius:40px;background:var(--r);color:#fff;font-size:clamp(16px,2.8dvh,22px)}
+.seg.s3 button{padding:10px 20px}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);margin-top:4px}
+.ptabs button{border:0;background:none;padding:12px 0;font-weight:900;font-size:16px}
+.ptabs button[aria-pressed="true"]{background:var(--y);color:#2b2b2b}
+.nvr{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;font-weight:900;font-size:18px}
+.nv button{border:0;background:none;font-size:16px;padding:6px 8px}
+.cr2 input{border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:4px;width:140px}
+.chw{position:relative}.tg{position:absolute;right:4px;top:0;border:0;background:none;padding:4px;z-index:2}
+.pie{margin:0 auto}.bars2{width:100%;display:block;margin-top:34px}
+.lgb{border:2.5px solid var(--ink);border-radius:14px;padding:14px 0 10px;margin:14px 0}
+.lgp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.lgp::-webkit-scrollbar{display:none}
+.lgg{flex:none;width:100%;scroll-snap-align:center;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:0 16px;font-weight:900;font-size:15px;align-content:start}
+.lgg div{display:flex;align-items:center;gap:8px}.lgg i{width:24px;height:24px;border:2px solid var(--ink);flex:none}.lgg b{margin-left:auto;font-weight:500}
+.ldots{display:flex;justify-content:center;gap:10px;margin-top:12px}.ldots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.ldots i.on{background:var(--ink)}
+.so{border:0;background:none;font-size:24px;font-weight:900;padding:0 4px}
+.dc header{align-items:center}
+.am{text-align:right;font-weight:900;font-size:17px}.am small{display:block;font-size:14px}
+.dotl{display:flex;align-items:center;gap:12px}.dotl i{width:34px;height:34px;border-radius:50%;flex:none}
+.cr summary{align-items:center}.sr .am{color:var(--ink);font-size:14px}
+.c3 div{padding:10px}.c3 b{font-size:17px}
+.cg .plus{background:var(--line);border-radius:12px;font-size:34px;font-weight:900;width:54px;height:54px}
+.mgr{position:fixed;inset:0;z-index:35;background:var(--bg);display:none;flex-direction:column;max-width:480px;margin-inline:auto;padding-top:env(safe-area-inset-top,0px)}.mgr.on{display:flex}
+.ml{flex:1;overflow:auto;padding:6px 14px}
+.mc{border:2.5px solid var(--ink);border-radius:14px;margin-bottom:12px;padding:12px}
+.mc h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font-size:17px}.mc h4 button{border:0;background:none;color:var(--r);font-weight:900}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{display:flex;align-items:center;gap:6px;background:var(--line);border-radius:20px;padding:4px 6px 4px 12px;font-weight:900;font-size:14px}.tags span button{border:0;background:none;color:var(--mut);font-size:16px;padding:0 4px}
+.mf{border-top:2.5px solid var(--ink);padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;background:var(--kp);color:#2b2b2b}
+.mf select,.mf input{border:2px solid #2b2b2b;border-radius:10px;padding:10px;font:inherit;background:#fff;color:#2b2b2b;width:100%}
+.ips{display:flex;gap:6px;overflow-x:auto;padding:2px}.ips button{flex:none;width:46px;height:46px;border:2px solid #2b2b2b;border-radius:10px;background:#fff;padding:0}
+.ips button[aria-pressed="true"]{background:var(--y);box-shadow:2px 2px 0 #2b2b2b}.ips g{stroke:#2b2b2b!important}
+.mf .go{border:2.5px solid #2b2b2b;border-radius:12px;background:var(--r);color:#fff;font-weight:900;font-size:18px;padding:10px}
+.msg{font-weight:900;font-size:14px;min-height:18px}
+.mv{display:flex;align-items:center;gap:2px}.mc .mv button[data-mv]{color:var(--ink);font-size:16px;padding:4px 8px}.mc button:disabled{opacity:.25}
+.hint{margin:4px 2px 10px;font-size:13px;color:var(--mut);font-weight:500}
+.gp,.tags span[data-drag]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.gp{flex:1;padding:4px 0}
+.dragging{background:var(--y)!important;color:#2b2b2b;box-shadow:0 12px 26px rgba(0,0,0,.35);position:relative;z-index:5;pointer-events:none;transition:none!important;will-change:transform;animation:pick .15s ease-out}
+@keyframes pick{from{box-shadow:0 0 0 rgba(0,0,0,0)}}
+.dragging button{color:#2b2b2b!important}
+.tags span[data-drag]{padding-left:6px}.tags .ic{width:28px;height:28px}
+.mgr:not(.adding) .mf{display:none}.mgr.adding .mbar{display:none}
+.mbar{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:2.5px solid var(--ink)}
+.mbar .go{width:100%;border:2.5px solid var(--ink);border-radius:12px;background:var(--r);color:#fff;font-weight:900;font-size:18px;padding:12px}
+.mbar .msg{text-align:center;color:var(--mut);margin-bottom:6px;min-height:0}.mbar .msg:empty{display:none}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.gx{border:2.5px solid #2b2b2b;border-radius:12px;background:#fff;color:#2b2b2b;font-weight:900;font-size:18px;padding:10px}
+@media (prefers-reduced-motion:no-preference){.pad button:active,.fab:active{transform:scale(.94)}.fab:active{transform:translateX(-50%) scale(.94)}}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<main id="view"></main>
+<button class="fab" id="add" aria-label="記一筆">+</button>
+
+<div class="sheet" id="menu"><div class="menu">
+  <button data-v="home">帳目明細</button><button data-v="settle">結算</button><button data-v="cal">月曆</button><button data-v="rep">本月與上月比較</button><button data-a="mgr">分類管理</button><button data-a="theme" id="themeb">外觀：跟隨系統</button><button data-a="exp">匯出備份</button><button data-a="imp">匯入備份</button><button data-a="demo" id="demob">清除示範資料</button>
+</div></div>
+<input type="file" id="impf" hidden>
+
+<div class="ent" id="ent">
+  <div class="etop"><button data-a="close" aria-label="返回">‹</button>
+    <div class="seg"><button id="te" data-t="e">支出</button><button id="ti" data-t="i">收入</button></div><button id="edel" data-a="del" style="width:auto;font-size:16px;font-weight:900;color:var(--r);visibility:hidden">刪除</button></div>
+  <div class="cg" id="cg"></div>
+  <div class="ib">
+    <div class="ir"><span id="cur"></span><span class="tag">TWD</span><div class="ar" id="amt">$0</div><input id="note" placeholder="輸入備註" maxlength="30" aria-label="備註"></div>
+    <div class="chips" id="cps"></div>
+  </div>
+  <div class="kp">
+    <div class="dp"><button data-d="-1" aria-label="前一天">◀</button><label><span id="dl"></span><input type="date" id="dpi" aria-label="選擇日期"></label><button data-d="1" aria-label="後一天">▶</button></div>
+    <div class="pad">
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="/">÷</button><button class="op" data-k="ac">AC</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="*">×</button><button class="op" data-k="bk" aria-label="倒退">⌫</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">+</button><button class="ok" data-k="ok">OK</button>
+      <button data-k="00">00</button><button data-k="0">0</button><button data-k=".">.</button><button class="op" data-k="-">−</button>
+    </div>
+  </div>
+</div>
+
+<div class="mgr" id="mgr">
+  <div class="etop"><button data-a="mclose" aria-label="返回">‹</button><div class="seg"><button id="me" data-mt="e">支出</button><button id="mi2" data-mt="i">收入</button></div><span style="width:40px"></span></div>
+  <div class="ml" id="ml"></div>
+  <div class="mbar"><div class="msg" id="msg2"></div><button class="go" data-a="mopen">＋ 新增分類</button></div>
+  <div class="mf"><select id="mm" aria-label="大項"></select><input id="mn" placeholder="新大項名稱" maxlength="8"><input id="ms" placeholder="小項名稱" maxlength="8"><div class="ips" id="ips"></div><div class="msg" id="msg"></div><div class="two"><button class="go" data-a="madd">新增</button><button class="gx" data-a="mshut">取消</button></div></div>
+</div>
+<script>
+let CATS={e:[["飲食","🍜",["早餐","午餐","晚餐","水果","點心","飲品","宵夜"]],["交通","🚌",["捷運公車","計程車","油資","停車","高鐵火車"]],["購物","🛍️",["衣物","日用品","3C","美妝"]],["娛樂","🎮",["電影","遊戲","旅遊","聚會"]],["居家","🏠",["房租","水電瓦斯","網路電話","家具家電"]],["醫療","💊",["看診","藥品","保健"]],["學習","📚",["書籍","課程"]],["其他","✨",["雜項"]]],i:[["薪水","💰",[]],["獎金","🎁",[]],["投資","📈",[]],["其他","✨",[]]]};
+const COL=["#d9897a","#8fb3c9","#e3c07e","#a89bc4","#8fbf9f","#e0a77a","#8c9bb8","#b5b0a6"],W="日一二三四五六",KEY="bk-demo-v2";
+const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mainOf=(t,c)=>CATS[t].find(x=>x[0]===c)||CATS[t][0];
+const dot=(t,c)=>COL[Math.max(0,CATS[t].findIndex(x=>x[0]===c))%COL.length];
+const ICONS={
+'早餐':'<path d="M5 10C3 7 5 4 8 4h8c3 0 5 3 3 6v9H5z"/>',
+'午餐':'<path d="M3 11h18c0 5-4 9-9 9s-9-4-9-9z"/><path d="M15 3l-3 7M18 4l-4 6"/>',
+'晚餐':'<path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18M16 21V3c-2 2-3 5-3 8h3"/>',
+'水果':'<path d="M12 7c-3-2-8 0-7 6 1 5 4 8 7 6 3 2 6-1 7-6 1-6-4-8-7-6z"/><path d="M12 7c0-2 1-3 3-4"/>',
+'點心':'<path d="M7 11a5 5 0 1 1 10 0z"/><path d="M7 11l5 10 5-10"/>',
+'飲品':'<path d="M5 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2"/>',
+'宵夜':'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+'捷運公車':'<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3"/>',
+'計程車':'<path d="M3 15v-3l2-5h14l2 5v3z"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',
+'油資':'<path d="M5 21V4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v17M4 21h11M5 9h9M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-2-2"/>',
+'停車':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 17V8h3a2.5 2.5 0 0 1 0 5h-3"/>',
+'高鐵火車':'<rect x="6" y="3" width="12" height="14" rx="4"/><path d="M6 11h12M9 17l-1 4M15 17l1 4"/>',
+'衣物':'<path d="M8 3L3 7l3 3 2-1v12h8V9l2 1 3-3-5-4a4 3 0 0 1-8 0z"/>',
+'日用品':'<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',
+'3C':'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+'美妝':'<path d="M9 21v-8h6v8zM10 13V8l2-4 2 4v5"/>',
+'電影':'<path d="M3 10h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10l1.5-5 15 3L18 10"/>',
+'遊戲':'<path d="M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.5L15 14H9l-1.5 1.5A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5z"/><path d="M8 10v3M6.5 11.5h3M16 11h.01M18 13h.01"/>',
+'旅遊':'<path d="M21 3L3 10l7 3 3 7z"/><path d="M10 13L21 3"/>',
+'聚會':'<path d="M5 4h14l-7 8zM12 12v8M8 20h8"/>',
+'房租':'<path d="M4 11l8-7 8 7M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',
+'水電瓦斯':'<path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/><path d="M13 10l-3 5h4l-3 4"/>',
+'網路電話':'<path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 17a4 4 0 0 1 6 0M12 20h.01"/>',
+'家具家電':'<path d="M7 3h10l3 9H4zM12 12v8M8 21h8"/>',
+'看診':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+'藥品':'<rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',
+'保健':'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+'書籍':'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
+'課程':'<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c3 3 9 3 12 0v-4.5"/>',
+'雜項':'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+'薪水':'<circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 12h6M12 9v8"/>',
+'獎金':'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zM12 9c3 0 4-4 1-4-2 0-1 4-1 4z"/>',
+'投資':'<path d="M3 20h18M5 15l5-5 4 3 6-7M15 6h5v5"/>',
+'其他':'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>'
+};
+const ico=(t,c,s,dc)=>{const k=s||c,p=(Object.prototype.hasOwnProperty.call(ICONS,k)&&ICONS[k])||ICONS['雜項'],col=dc===undefined?dot(t,c):dc;return '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.5" cy="15.5" r="6.5" style="fill:'+col+'"/><g style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round">'+p+'</g></svg></span>'};
+const BASEIC=Object.keys(ICONS),ICMAP={};
+try{const z=JSON.parse(localStorage.getItem("bk-cats-v1")||"null");if(z){CATS=z.C;Object.assign(ICMAP,z.M);for(const k in ICMAP)ICONS[k]=ICONS[ICMAP[k]]}}catch(e){}
+const saveC=()=>{try{localStorage.setItem("bk-cats-v1",JSON.stringify({C:CATS,M:ICMAP}))}catch(e){}};
+try{if(!localStorage.getItem("bk-mig-1")){const f=CATS.e.find(x=>x[0]==="飲食");if(f&&!f[2].includes("水果"))f[2].splice(f[2].indexOf("晚餐")+1,0,"水果");if(!CATS.e.some(x=>x[0]==="購物"))CATS.e.splice(2,0,["購物","",["衣物","日用品","3C","美妝"]]);saveC();localStorage.setItem("bk-mig-1","1")}}catch(e){}
+const firstSub=(t,c)=>mainOf(t,c)[2][0]||"";
+const wk=d=>"星期"+W[new Date(d+"T00:00:00").getDay()];
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}}
+let tx=load()||[],view="home",cur=new Date(),sel=null,form={};
+const isDemo=x=>x.id<=19;
+cur.setDate(1);
+const ym=()=>iso(cur).slice(0,7),inMonth=()=>tx.filter(x=>x.d.startsWith(ym()));
+const sum=(a,t)=>a.filter(x=>x.t===t).reduce((s,x)=>s+x.amt,0);
+const sb=(arr,f)=>arr.filter(f).reduce((s,x)=>s+x.amt,0);
+
+function ring(t,label,val){
+  const a=inMonth().filter(x=>x.t===t),tot=sum(a,t),by={};
+  a.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);
+  let off=0,arcs=tot?"":`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="var(--line)" stroke-width="9"/>`;
+  Object.entries(by).sort((p,q)=>q[1]-p[1]).forEach(([c,v])=>{const p=v/tot*100;arcs+=`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${dot(t,c)}" stroke-width="9" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${-off}"/>`;off+=p});
+  return `<div class="sl"><div class="rw"><svg viewBox="0 0 42 42" role="img" aria-label="${label}分類圖"><g transform="rotate(-90 21 21)">${arcs}</g><circle r="20.5" cx="21" cy="21" fill="none" stroke="var(--ink)" stroke-width=".5"/><circle r="11.4" cx="21" cy="21" fill="none" stroke="var(--ink)" stroke-width=".5"/></svg><div class="ct"><small>${label}</small><b>${val}</b></div></div></div>`;
+}
+function days(arr){
+  if(!arr.length)return `<div class="empty">這裡還沒有紀錄。<br>按下 + 記下第一筆。</div>`;
+  const g={};arr.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
+  return Object.keys(g).sort().reverse().map(d=>{
+    const net=sum(g[d],"i")-sum(g[d],"e");
+    return `<section class="dc"><header><span>${d.replace(/-/g,"/")} ${wk(d)}</span><b>$${net<0?"-":""}${fmt(Math.abs(net))}</b></header>`+g[d].map(x=>`<div class="r2" data-o="${x.id}">${ico(x.t,x.cat,x.sub)}<span class="nm">${x.sub||x.cat}<small>${x.sub?x.cat+" ":""}${esc(x.note||"")}</small></span><b class="${x.t==="i"?"i":""}">$${x.t==="e"?"-":""}${fmt(x.amt)}</b></div>`).join("")+`</section>`;
+  }).join("");
+}
+function home(){
+  const a=inMonth(),e=sum(a,"e"),i=sum(a,"i"),n=i-e;
+  return `<div class="sum"><div><span class="lab">月支出</span><b>$${fmt(e)}</b></div><div style="text-align:right"><span class="lab bl">月收入</span><b>$${fmt(i)}</b></div></div>
+  <div class="car" id="car">${ring("e","月結餘","$"+(n<0?"-":"")+fmt(Math.abs(n)))}${ring("i","本月收入","$"+fmt(i))}</div>
+  <div class="dots"><i class="on"></i><i></i><button class="lnk" data-v="settle">結算 ▸</button></div>`+days(a);
+}
+function calendar(){
+  const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  let h=`<div class="cal">`+[...W].map(w=>`<div class="w">${w}</div>`).join("");
+  for(let k=0;k<first;k++)h+="<div></div>";
+  for(let d=1;d<=n;d++){const k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),e=sum(tx.filter(x=>x.d===k),"e");
+    h+=`<button class="cell" data-day="${k}" aria-pressed="${sel===k}">${d}<small>${e?fmt(e):""}</small></button>`}
+  h+=`</div><div style="height:14px"></div>`;
+  return h+(sel&&sel.startsWith(ym())?days(tx.filter(x=>x.d===sel)):`<div class="empty">點選日期,查看當天明細</div>`);
+}
+const ST={k:"e",p:"m",ch:"pie",so:1,from:"",to:""};
+const REST="#cfc9bf",PAL=["#d9897a","#e3c07e","#8fb3c9","#8fbf9f","#a89bc4","#e0a77a","#c9a0b4","#7fa7a0","#b5b0a6","#c7b48a","#9db0c9","#d6b6a0"];
+const mi=(t,m)=>CATS[t].findIndex(x=>x[0]===m);
+const SV=p=>'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">'+p+'</g></svg>';
+const ICB=SV('<path d="M4 20v-9h5v9M9.5 20V4h5v16M15 20v-6h5v6z"/>'),ICP=SV('<circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l6 4"/>');
+function rng(off){
+  const y=cur.getFullYear(),m=cur.getMonth(),F=(a,b)=>iso(new Date(a,b,1)),L=(a,b)=>iso(new Date(a,b+1,0));
+  if(ST.p==="m")return [F(y,m+off),L(y,m+off)];
+  if(ST.p==="6")return [F(y,m-5+6*off),L(y,m+6*off)];
+  if(ST.p==="y")return [F(y+off,0),L(y+off,11)];
+  const s=ST.from||F(y,m),e=ST.to||L(y,m),n=Math.round((new Date(e)-new Date(s))/864e5)+1;
+  return [shift(s,n*off),shift(e,n*off)];
+}
+function pieSvg(it,tot,word){
+  let a=-Math.PI/2,s="";
+  const R=20,r=11.5,pt=(rad,an)=>[(21+rad*Math.cos(an)).toFixed(2),(21+rad*Math.sin(an)).toFixed(2)];
+  it.forEach(([k,v,m],i)=>{
+    const sw=Math.min(v/tot,.9999)*2*Math.PI,g=it.length>1?.02:0,a0=a+g,a1=a+sw-g;a+=sw;
+    if(a1<=a0)return;
+    const big=a1-a0>Math.PI?1:0,[x0,y0]=pt(R,a0),[x1,y1]=pt(R,a1),[x2,y2]=pt(r,a1),[x3,y3]=pt(r,a0);
+    s+=`<path d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z" fill="${m?REST:PAL[i%PAL.length]}" stroke="var(--ink)" stroke-width=".7" stroke-linejoin="round"/>`;
+  });
+  return `<div class="rw pie"><svg viewBox="0 0 42 42" role="img" aria-label="${word}圓餅圖">${s}</svg><div class="ct"><small>總${word}</small><b>$${fmt(tot)}</b></div></div>`;
+}
+function legend(it,tot){
+  const pg=[];for(let i=0;i<it.length;i+=6)pg.push(it.slice(i,i+6));
+  return `<div class="lgb"><div class="lgp" id="lgp">${pg.map((p,n)=>`<div class="lgg">${p.map(([k,v,m],j)=>{const[c,s]=k.split("|");return `<div><i style="background:${m?REST:PAL[(n*6+j)%PAL.length]}"></i>${s||c}<b>${Math.round(v/tot*1000)/10}%</b></div>`}).join("")}</div>`).join("")}</div><div class="ldots">${pg.map((_,n)=>`<i class="${n?"":"on"}"></i>`).join("")}</div></div>`;
+}
+function barSvg(A,tot,t,ms){
+  const W=340,H=220,L=34,B0=186,T=14,ph=B0-T,pc=m=>sb(A,x=>x.cat===m)/tot*100,mx=Math.max(10,Math.ceil(Math.max(...ms.map(pc))/10)*10),y=v=>B0-v/mx*ph,step=(W-L-6)/ms.length,bw=Math.min(34,step*.7);
+  let s="";
+  for(let g=0;g<=mx;g+=10)s+=`<line x1="${L}" x2="${W-6}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L-5}" y="${y(g)+4}" text-anchor="end" font-size="11" font-weight="900" fill="var(--ink)">${g}%</text>`;
+  ms.forEach((m,i)=>{
+    const x=L+step*i+(step-bw)/2,subs=[...new Set(A.filter(v=>v.cat===m).map(v=>v.sub||""))];let acc=0;
+    subs.forEach(sn=>{const p=sb(A,v=>v.cat===m&&(v.sub||"")===sn)/tot*100,y1=y(acc+p),y0=y(acc);acc+=p;s+=`<rect x="${x}" y="${y1}" width="${bw}" height="${y0-y1}" fill="${COL[Math.max(0,mi(t,m))%COL.length]}" stroke="var(--ink)" stroke-width="1.2"/>`});
+    s+=`<text x="${x+bw/2}" y="${y(acc)-4}" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink)">${Math.round(acc*10)/10}</text><text x="${x+bw/2}" y="${B0+16}" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink)">${m}</text>`;
+  });
+  return `<svg class="bars2" viewBox="0 0 ${W} ${H}" role="img" aria-label="分類長條圖"><path d="M${L} ${T}V${B0}H${W-6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>${s}</svg>`;
+}
+function breakdown(t,r,rp){
+  const A=tx.filter(x=>x.t===t&&x.d>=r[0]&&x.d<=r[1]),B=tx.filter(x=>x.t===t&&x.d>=rp[0]&&x.d<=rp[1]),tot=sum(A,t),word=t==="e"?"支出":"收入",hp=B.length>0,sg=ST.so;
+  if(!tot)return `<div class="empty">這段期間沒有${word}紀錄。</div>`;
+  const by=(arr,f)=>{const o={};arr.forEach(x=>o[f(x)]=(o[f(x)]||0)+x.amt);return o};
+  const df=(v,pv)=>{if(!hp||v===pv)return "";const up=v>pv;return `<small class="${up===(t==="e")?"e":"i"}">${up?"↑":"↓"} $${fmt(Math.abs(v-pv))}</small>`};
+  const tg=`<button class="tg" data-ch="1" aria-label="切換圖表">${ST.ch==="pie"?ICB:ICP}</button>`;
+  const hdr=ti=>`<header><span>${ti}</span><button class="so" data-so="1" aria-label="切換排序">⇅</button></header>`;
+  if(ST.ch==="pie"){
+    const key=x=>x.cat+"|"+(x.sub||""),ia=by(A,key),ib=by(B,key),it=Object.entries(ia).sort((p,q)=>q[1]-p[1]),lst=[...it].sort((p,q)=>(q[1]-p[1])*sg);
+    const sm=it.filter(([,v])=>v/tot<.025),pit=sm.length>1?[...it.filter(([,v])=>v/tot>=.025),["其他 "+sm.length+" 項|",sm.reduce((a,[,v])=>a+v,0),1]]:it;
+    return `<div class="chw">${tg}${pieSvg(pit,tot,word)}</div>${legend(pit,tot)}<div class="dc">${hdr(t==="e"?"消費明細":"收入明細")}`+lst.map(([k,v])=>{const[c,s]=k.split("|");return `<div class="r2">${ico(t,c,s)}<span class="nm">${s||c}</span><span class="am">$${fmt(v)}${df(v,ib[k]||0)}</span></div>`}).join("")+`</div>`;
+  }
+  const mains=[...new Set(A.map(x=>x.cat))].sort((p,q)=>mi(t,p)-mi(t,q)),mv=m=>sb(A,x=>x.cat===m),mp=m=>sb(B,x=>x.cat===m),lm=[...mains].sort((p,q)=>(mv(q)-mv(p))*sg);
+  return `<div class="chw">${tg}${barSvg(A,tot,t,mains)}</div><div class="dc">${hdr("分類明細")}`+lm.map(m=>{
+    const sa=by(A.filter(x=>x.cat===m),x=>x.sub||""),sp=by(B.filter(x=>x.cat===m),x=>x.sub||"");
+    const rows=Object.entries(sa).sort((p,q)=>q[1]-p[1]).map(([s,v])=>`<div class="sr"><span>${s||m}</span><span class="am">$${fmt(v)}${df(v,sp[s]||0)}</span></div>`).join("");
+    return `<details class="cr"><summary><span class="dotl"><i style="background:${COL[Math.max(0,mi(t,m))%COL.length]}"></i>${m}</span><span class="am">$${fmt(mv(m))}${df(mv(m),mp(m))}</span></summary>${rows}</details>`}).join("")+`</div>`;
+}
+function balance(r){
+  const A=tx.filter(x=>x.d>=r[0]&&x.d<=r[1]),inc=sum(A,"i"),ex=sum(A,"e"),n=inc-ex;
+  if(!A.length)return `<div class="empty">這段期間沒有紀錄。</div>`;
+  const mo=ST.p==="6"||ST.p==="y",bk={},lab={};
+  A.forEach(x=>{const k=mo?x.d.slice(0,7):Math.floor((new Date(x.d)-new Date(r[0]))/6048e5);(bk[k]=bk[k]||{i:0,e:0})[x.t]+=x.amt;lab[k]=mo?(+x.d.slice(5,7))+"月":"第"+(k+1)+"週"});
+  const ks=Object.keys(bk).sort((a,b)=>mo?a.localeCompare(b):a-b),mx=Math.max(1,...ks.flatMap(k=>[bk[k].i,bk[k].e])),W=340,H=220,L=46,B0=186,T=14,y=v=>B0-v/mx*(B0-T),step=(W-L-6)/ks.length,bw=Math.min(18,step*.38);
+  let s="";
+  [0,.5,1].forEach(f=>{const v=mx*f;s+=`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end" font-size="10" font-weight="900" fill="var(--ink)">${fmt(v)}</text>`});
+  ks.forEach((k,j)=>{const x=L+step*j+step/2;[["i","var(--g)",-bw],["e","var(--r)",0]].forEach(([t,c,o])=>{const yy=y(bk[k][t]);s+=`<rect x="${x+o}" y="${yy}" width="${bw}" height="${B0-yy}" style="fill:${c}" stroke="var(--ink)" stroke-width="1.2"/>`});s+=`<text x="${x}" y="${B0+16}" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink)">${lab[k]}</text>`});
+  return `<div class="st c3"><div><small>收入</small><b class="i">$${fmt(inc)}</b></div><div><small>支出</small><b class="e">$${fmt(ex)}</b></div><div><small>結餘</small><b>$${n<0?"-":""}${fmt(Math.abs(n))}</b></div></div><svg class="bars2" viewBox="0 0 ${W} ${H}" role="img" aria-label="收支長條圖"><path d="M${L} ${T}V${B0}H${W-6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>${s}</svg><div class="lgg" style="margin-bottom:14px;grid-template-columns:auto auto 1fr"><div><i style="background:var(--g)"></i>收入</div><div><i style="background:var(--r)"></i>支出</div></div><div class="dc"><header><span>結餘明細</span></header>`+ks.map(k=>{const nt=bk[k].i-bk[k].e;return `<div class="r2"><span class="nm">${lab[k]}<small>收入 ${fmt(bk[k].i)}　支出 ${fmt(bk[k].e)}</small></span><span class="am ${nt<0?"e":"i"}">$${nt<0?"-":""}${fmt(Math.abs(nt))}</span></div>`}).join("")+`</div>`;
+}
+function settle(){
+  const r=rng(0),rp=rng(-1),p=ST.p;
+  const tabs=[["m","月"],["6","近六個月"],["y","年"],["c","自訂"]].map(([v,t])=>`<button data-pt="${v}" aria-pressed="${p===v}">${t}</button>`).join("");
+  const sl=s=>s.replace(/-/g,"/").slice(0,p==="6"?7:10);
+  const lab=p==="m"?`${cur.getFullYear()}年${cur.getMonth()+1}月`:p==="y"?`${cur.getFullYear()}年`:sl(r[0])+" – "+sl(r[1]);
+  const nav=p==="c"?`<span class="cr2"><input type="date" id="cf" value="${r[0]}" aria-label="起始日"> – <input type="date" id="ct" value="${r[1]}" aria-label="結束日"></span>`:`<span class="nv"><button data-nv="-1" aria-label="上一期">◀</button>${lab}<button data-nv="1" aria-label="下一期">▶</button></span>`;
+  return `<div class="ptabs">${tabs}</div><div class="nvr">${nav}<span style="font-size:15px">全幣別 (TWD)</span></div>`+(ST.k==="b"?balance(r):breakdown(ST.k,r,rp));
+}
+let M={t:"e",sel:"",ic:""};
+const cl=s=>s.replace(/[<>"'&]/g,"").trim();
+function drawMgr(msg){
+  const L=CATS[M.t];
+  $("#me").setAttribute("aria-pressed",M.t==="e");$("#mi2").setAttribute("aria-pressed",M.t==="i");
+  $("#ml").innerHTML='<p class="hint">長按項目後拖移,即可調整順序</p>'+L.map(([c,,subs],n)=>`<div class="mc" data-n="${n}"><h4><span class="gp" data-drag="m">≡ ${c}</span><button data-mdel="${n}">刪除大項</button></h4><div class="tags" data-n="${n}">${subs.length?subs.map((s,j)=>`<span data-drag="s" data-j="${j}">${ico(M.t,c,s)}${s}<button data-sdel="${n}:${j}" aria-label="刪除${s}">×</button></span>`).join(""):`<span style="background:none;color:var(--mut);padding-left:0">沒有小項,直接當作選項</span>`}</div></div>`).join("");
+  $("#mm").innerHTML=L.map(([c])=>`<option value="${c}">${c}</option>`).join("")+`<option value="__new">＋ 新增大項</option>`;
+  if(M.sel&&[...$("#mm").options].some(o=>o.value===M.sel))$("#mm").value=M.sel;
+  $("#mn").style.display=$("#mm").value==="__new"?"block":"none";
+  $("#ips").innerHTML=BASEIC.map(k=>`<button data-ic="${k}" aria-label="${k}" aria-pressed="${k===M.ic}">${ico("e","",k,"transparent")}</button>`).join("");
+  $("#msg").textContent=msg||"";$("#msg2").textContent=msg&&!$("#mgr").classList.contains("adding")?msg:"";
+}
+function addCat(){
+  const L=CATS[M.t],sv=$("#mm").value,nn=cl($("#mn").value),sn=cl($("#ms").value);
+  let main=sv;
+  if(sv==="__new"){if(!nn)return drawMgr("請輸入大項名稱");if(L.some(x=>x[0]===nn))return drawMgr("已經有這個大項");main=nn}
+  else if(!sn)return drawMgr("請輸入小項名稱");
+  let m=L.find(x=>x[0]===main);
+  if(!m){m=[main,"",[]];L.push(m)}
+  if(sn){if(m[2].includes(sn))return drawMgr("這個大項已經有這個小項");m[2].push(sn)}
+  const nm=sn||main;if(M.ic){ICMAP[nm]=M.ic;ICONS[nm]=ICONS[M.ic]}
+  saveC();M.sel=main;$("#mn").value="";$("#ms").value="";M.ic="";$("#mgr").classList.remove("adding");drawMgr("已新增："+main+(sn?" › "+sn:""));
+}
+function dragInit(){
+  const ml=$("#ml");let st=null,busy=false;
+  const dur=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches?0:.2;
+  const pt=e=>e.touches&&e.touches[0]?e.touches[0]:e;
+  const flip=(sibs,fn)=>{
+    const a=new Map(sibs.map(s=>[s,s.getBoundingClientRect()]));
+    fn();
+    sibs.forEach(s=>{const b=s.getBoundingClientRect(),o=a.get(s),dx=o.left-b.left,dy=o.top-b.top;
+      if(!dx&&!dy)return;
+      s.style.transition="none";s.style.transform=`translate(${dx}px,${dy}px)`;s.getBoundingClientRect();
+      s.style.transition=`transform ${dur}s ease`;s.style.transform="";
+    });
+  };
+  const follow=p=>{
+    const el=st.el;el.style.transform="none";
+    const r=el.getBoundingClientRect();
+    el.style.transform=`translate(${p.clientX-st.ox-r.left}px,${p.clientY-st.oy-r.top}px) scale(1.04)`;
+  };
+  const down=e=>{
+    if(busy||(e.type==="mousedown"&&e.button!==0))return;
+    const h=e.target.closest("[data-drag]");if(!h||e.target.closest("button"))return;
+    const p=pt(e),el=h.dataset.drag==="m"?h.closest(".mc"):h;
+    st={el,k:h.dataset.drag,x:p.clientX,y:p.clientY,on:false};
+    st.t=setTimeout(()=>{if(!st)return;st.on=true;const r=el.getBoundingClientRect();st.ox=st.x-r.left;st.oy=st.y-r.top;
+      el.classList.add("dragging");follow({clientX:st.x,clientY:st.y});if(navigator.vibrate)navigator.vibrate(15)},280);
+  };
+  const move=e=>{
+    if(!st)return;const p=pt(e);
+    if(!st.on){if(Math.hypot(p.clientX-st.x,p.clientY-st.y)>10){clearTimeout(st.t);st=null}return}
+    if(e.cancelable)e.preventDefault();
+    const r=ml.getBoundingClientRect();
+    if(p.clientY<r.top+50)ml.scrollTop-=10;else if(p.clientY>r.bottom-50)ml.scrollTop+=10;
+    const under=document.elementFromPoint(p.clientX,p.clientY),el=st.el;
+    if(under){
+      if(st.k==="m"){
+        const o=under.closest(".mc");
+        if(o&&o!==el){const b=o.getBoundingClientRect();flip([...ml.querySelectorAll(".mc")].filter(c=>c!==el),()=>o.parentNode.insertBefore(el,p.clientY<b.top+b.height/2?o:o.nextSibling))}
+      }else{
+        const o=under.closest("[data-drag=s]");
+        if(o&&o!==el&&o.parentNode===el.parentNode){const b=o.getBoundingClientRect();flip([...el.parentNode.children].filter(c=>c!==el),()=>o.parentNode.insertBefore(el,p.clientX<b.left+b.width/2?o:o.nextSibling))}
+      }
+    }
+    follow(p);
+  };
+  const up=()=>{
+    if(!st)return;clearTimeout(st.t);const s=st;st=null;
+    if(!s.on)return;
+    busy=true;s.el.classList.remove("dragging");
+    s.el.style.transition=`transform ${dur}s ease`;s.el.style.transform="";
+    setTimeout(()=>{
+      if(s.k==="m"){const old=CATS[M.t];CATS[M.t]=[...ml.querySelectorAll(".mc")].map(c=>old[+c.dataset.n])}
+      else{const n=+s.el.parentNode.dataset.n,old=CATS[M.t][n][2];CATS[M.t][n][2]=[...s.el.parentNode.children].map(c=>old[+c.dataset.j])}
+      saveC();drawMgr();busy=false;
+    },dur*1000+10);
+  };
+  ml.addEventListener("touchstart",down,{passive:true});
+  ml.addEventListener("touchmove",move,{passive:false});
+  ml.addEventListener("touchend",up);ml.addEventListener("touchcancel",up);
+  ml.addEventListener("mousedown",down);document.addEventListener("mousemove",move);document.addEventListener("mouseup",up);
+  ml.addEventListener("contextmenu",e=>e.preventDefault());
+}
+dragInit();
+function report(){
+  const mk=o=>{const p=iso(new Date(cur.getFullYear(),cur.getMonth()+o,1)).slice(0,7);return tx.filter(x=>x.t==="e"&&x.d.startsWith(p))};
+  const A=mk(0),B=mk(-1),ta=sum(A,"e"),tb=sum(B,"e"),lm=new Date(cur.getFullYear(),cur.getMonth()-1,1).getMonth()+1;
+  const dl=(a,b)=>{const d=a-b;return d===0?`<b>持平</b>`:`<b class="${d>0?"e":"i"}">${d>0?"▲ 多花 ":"▼ 少花 "}${fmt(Math.abs(d))}</b>`};
+  let h=`<div class="cmp"><b>本月與 ${lm} 月比較</b><div class="big">${fmt(ta)} <small>/ 上月 ${fmt(tb)}</small></div><div>${dl(ta,tb)}${tb?` (${ta>=tb?"+":"-"}${Math.round(Math.abs(ta-tb)/tb*100)}%)`:""}</div></div>`;
+  const cats=[...new Set([...A,...B].map(x=>x.cat))].sort((c1,c2)=>sb(A,x=>x.cat===c2)-sb(A,x=>x.cat===c1));
+  const mx=Math.max(1,...cats.map(c=>Math.max(sb(A,x=>x.cat===c),sb(B,x=>x.cat===c))));
+  if(!cats.length)return h+`<div class="empty">這兩個月都沒有支出。</div>`;
+  return h+`<div class="hd"><span>各分類比較</span><small>點分類看小項</small></div><div class="dc">`+cats.map(c=>{
+    const a=sb(A,x=>x.cat===c),b=sb(B,x=>x.cat===c);
+    const subs=[...new Set([...A,...B].filter(x=>x.cat===c).map(x=>x.sub||"未分小項"))];
+    const sr=subs.map(s=>{const f=x=>x.cat===c&&(x.sub||"未分小項")===s,p=sb(A,f),q=sb(B,f);return `<div class="sr"><span>${s}</span><span>${fmt(p)} / ${fmt(q)}</span>${dl(p,q)}</div>`}).join("");
+    return `<details class="cr"><summary><span style="display:flex;align-items:center;gap:6px">${ico("e",c,firstSub("e",c))}${c}</span>${dl(a,b)}</summary><div class="bars"><i style="width:${a/mx*100}%;background:var(--r)"></i><i style="width:${b/mx*100}%;background:var(--mut)"></i></div><div class="leg2">本月 ${fmt(a)}　上月 ${fmt(b)}</div>${sr}</details>`}).join("")+`</div>`;
+}
+function render(){
+  $("#top").innerHTML=view==="settle"?`<button data-v="home" aria-label="返回" style="font-size:32px">‹</button><div class="seg s3"><button data-sk="e" aria-pressed="${ST.k==="e"}">支出</button><button data-sk="i" aria-pressed="${ST.k==="i"}">收入</button><button data-sk="b" aria-pressed="${ST.k==="b"}">結餘</button></div><span style="width:40px"></span>`:`<button data-a="menu" aria-label="選單">☰</button><label class="mon">${cur.getFullYear()}年${cur.getMonth()+1}月 ▾<input type="month" id="mp" value="${ym()}" aria-label="選擇月份"></label><button data-a="view" aria-label="切換月曆">${view==="cal"?"📋":"🗓️"}</button>`;
+  $("#view").innerHTML=view==="cal"?calendar():view==="rep"?report():view==="settle"?settle():home();
+  const lp=$("#lgp");if(lp)lp.onscroll=()=>{const n=Math.round(lp.scrollLeft/lp.clientWidth);document.querySelectorAll(".ldots i").forEach((d,k)=>d.classList.toggle("on",k===n))};
+  const c=$("#car");if(c)c.onscroll=()=>{const n=Math.round(c.scrollLeft/c.clientWidth);document.querySelectorAll(".dots i").forEach((d,k)=>d.classList.toggle("on",k===n))};
+}
+
+/* entry sheet */
+const OPS="+-*/",show=s=>s.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−");
+function ev(s){
+  const t=s.match(/\d+\.?\d*|\.\d+|[+\-*\/]/g)||[],a=t.map(k=>/[+\-*\/]/.test(k)?k:parseFloat(k));
+  if(typeof a[0]!=="number")return NaN;
+  const b=[a[0]];
+  for(let j=1;j<a.length;j+=2){const op=a[j],v=a[j+1];if(typeof v!=="number")return NaN;
+    if(op==="*")b[b.length-1]*=v;else if(op==="/")b[b.length-1]/=v;else b.push(op,v)}
+  let r=b[0];for(let j=1;j<b.length;j+=2)r=b[j]==="+"?r+b[j+1]:r-b[j+1];
+  return r;
+}
+function drawForm(){
+  $("#te").setAttribute("aria-pressed",form.t==="e");$("#ti").setAttribute("aria-pressed",form.t==="i");
+  $("#cg").innerHTML=CATS[form.t].map(([c,,subs])=>(form.t==="e"?`<div class="gh">${c}</div>`:"")+(subs.length?subs:[""]).map(s=>{const on=c===form.cat&&s===form.sub;return `<button data-cat="${c}" data-sub="${s}" aria-pressed="${on}">${ico(form.t,c,s,on?"var(--y)":"transparent")}${s||c}</button>`}).join("")).join("")+'<div class="gh"></div><button data-a="mgr"><span class="ic plus">+</span>新增分類</button>';
+  
+  $("#cur").innerHTML=ico(form.t,form.cat,form.sub);
+  $("#dl").textContent=(form.d===iso(new Date())?"今日 ":"")+form.d.replace(/-/g,"/")+" "+wk(form.d);
+  $("#dpi").value=form.d;const dl=$("#edel");dl.style.visibility=form.id?"visible":"hidden";dl.textContent="刪除";delete dl.dataset.arm;drawAmt();
+}
+function drawAmt(){$("#amt").textContent="$"+(show(form.expr)||"0");drawSug()}
+function drawSug(){
+  const el=$("#cps");if(!el||!form.cat)return;
+  let s=form.expr||"";if(OPS.includes(s.slice(-1)))s=s.slice(0,-1);
+  const v=s?ev(s):NaN,same=x=>x.cat===form.cat&&(x.sub||"")===(form.sub||""),map=new Map();
+  tx.filter(x=>x.t===form.t&&x.note&&x.id!==form.id&&same(x)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).forEach(x=>{
+    const k=x.cat+"|"+(x.sub||"")+"|"+x.note,o=map.get(k)||{x,n:0,hit:false};
+    o.n++;if(v>0&&x.amt===v)o.hit=true;map.set(k,o);
+  });
+  const all=[...map.values()],
+    a=all.filter(o=>o.hit).sort((p,q)=>q.n-p.n),
+    b=all.filter(o=>!o.hit).sort((p,q)=>q.n-p.n),
+    L=[...a,...b].slice(0,10);
+  el.innerHTML=L.length?L.map(o=>`<button data-sg="${o.x.id}">${esc(o.x.note)}${o.hit?` $${fmt(o.x.amt)}`:""}</button>`).join(""):esc(form.cat+(form.sub?" › "+form.sub:""))+"　還沒有常用項目";
+}
+function press(k){
+  let s=form.expr;
+  if(k==="ac")s="";
+  else if(k==="bk")s=s.slice(0,-1);
+  else if(OPS.includes(k)){if(!s)return;s=OPS.includes(s.slice(-1))?s.slice(0,-1)+k:s+k}
+  else if(k==="ok"){
+    if(OPS.includes(s.slice(-1)))s=s.slice(0,-1);
+    const v=ev(s);
+    if(!(v>0)){$("#amt").textContent="請輸入金額";return}
+    const r={id:form.id||Date.now(),t:form.t,amt:Math.round(v*100)/100,cat:form.cat,sub:form.sub||"",note:$("#note").value.trim(),d:form.d};
+    const k=tx.findIndex(x=>x.id===r.id);if(k>=0)tx[k]=r;else tx.push(r);
+    save();$("#ent").classList.remove("on");render();return;
+  }else{
+    if(k==="."&&s.split(/[+\-*\/]/).pop().includes("."))return;
+    if(form.fresh){s="";form.fresh=false}
+    if(s.length>=20)return;
+    s+=(k==="."&&(!s||OPS.includes(s.slice(-1)))?"0.":k);
+  }
+  form.expr=s;drawAmt();
+}
+async function exportData(){
+  const name="記帳備份-"+iso(new Date())+".json",data=JSON.stringify({app:"bk",v:1,at:new Date().toISOString(),tx,cats:{C:CATS,M:ICMAP}});
+  const file=new File([data],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"記帳備份"});return}}catch(e){if(e&&e.name==="AbortError")return}}
+  const blob=new Blob([data],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+function importData(f){
+  const r=new FileReader();
+  r.onload=()=>{
+    let nt,nc,nm2={};
+    try{
+      const z=JSON.parse(r.result),T=z&&z.tx,C=z&&z.cats&&z.cats.C;
+      if(!Array.isArray(T)||!C||!Array.isArray(C.e)||!Array.isArray(C.i))throw 0;
+      const nm=v=>cl(String(v==null?"":v)).slice(0,8),okD=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v);
+      const fixC=L=>L.filter(m=>Array.isArray(m)&&nm(m[0])).map(m=>[nm(m[0]),"",(Array.isArray(m[2])?m[2]:[]).map(nm).filter(Boolean)]);
+      nc={e:fixC(C.e),i:fixC(C.i)};if(!nc.e.length||!nc.i.length)throw 0;
+      nt=T.filter(x=>x&&(x.t==="e"||x.t==="i")&&+x.amt>0&&okD(x.d)).map((x,k)=>({id:Number.isFinite(+x.id)?+x.id:Date.now()+k,t:x.t,amt:+x.amt,cat:nm(x.cat),sub:nm(x.sub),note:String(x.note||"").slice(0,30),d:x.d}));
+      const M0=z.cats.M&&typeof z.cats.M==="object"?z.cats.M:{};for(const k in M0)if(BASEIC.includes(M0[k])&&nm(k))nm2[nm(k)]=M0[k];
+    }catch(e){alert("這個檔案不是有效的記帳備份。");return}
+    if(!confirm("要用備份取代目前的資料嗎？\n備份內有 "+nt.length+" 筆紀錄，目前的 "+tx.length+" 筆會被覆蓋。"))return;
+    try{localStorage.setItem(KEY,JSON.stringify(nt));localStorage.setItem("bk-cats-v1",JSON.stringify({C:nc,M:nm2}));localStorage.setItem("bk-mig-1","1");location.reload()}
+    catch(e){alert("無法寫入資料，請確認瀏覽器沒有開啟無痕模式。")}
+  };
+  r.readAsText(f);
+}
+const shift=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return iso(x)};
+
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-o]");
+  if(o&&!e.target.closest("button")){const x=tx.find(v=>v.id===+o.dataset.o);if(x){form={id:x.id,t:x.t,cat:x.cat,sub:x.sub||"",expr:String(x.amt),d:x.d,fresh:true};$("#note").value=x.note||"";drawForm();$("#ent").classList.add("on")}return}
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(d.a==="menu"){$("#demob").style.display=tx.some(isDemo)?"block":"none";$("#menu").classList.add("on")}
+  else if(d.a==="theme"){const n={auto:"light",light:"dark",dark:"auto"}[curTheme()];try{if(n==="auto")localStorage.removeItem("bk-theme");else localStorage.setItem("bk-theme",n)}catch(e){}applyTheme(n)}
+  else if(d.a==="exp"){$("#menu").classList.remove("on");exportData()}
+  else if(d.a==="imp"){$("#menu").classList.remove("on");$("#impf").value="";$("#impf").click()}
+  else if(d.a==="demo"){$("#menu").classList.remove("on");const n=tx.filter(isDemo).length;if(confirm("要刪除 "+n+" 筆示範資料嗎？")){tx=tx.filter(x=>!isDemo(x));save();render()}}
+  else if(d.a==="view"){view=view==="cal"?"home":"cal";render()}
+  else if(d.a==="close")$("#ent").classList.remove("on");
+  else if(d.a==="del"){if(b.dataset.arm){tx=tx.filter(x=>x.id!==form.id);save();$("#ent").classList.remove("on");render()}else{b.dataset.arm=1;b.textContent="再按一次刪除"}}
+  else if(d.a==="mgr"){M.t=form.t||"e";M.sel="";M.ic="";$("#menu").classList.remove("on");$("#mgr").classList.remove("adding");$("#mgr").classList.add("on");drawMgr()}
+  else if(d.a==="mclose"){$("#mgr").classList.remove("on","adding");if($("#ent").classList.contains("on")){if(!CATS[form.t].some(c=>c[0]===form.cat)){form.cat=CATS[form.t][0][0];form.sub=firstSub(form.t,form.cat)}else if(form.sub&&!mainOf(form.t,form.cat)[2].includes(form.sub))form.sub=firstSub(form.t,form.cat);drawForm()}render()}
+  else if(d.a==="mopen"){$("#mgr").classList.add("adding");M.ic="";drawMgr()}
+  else if(d.a==="mshut"){$("#mgr").classList.remove("adding");drawMgr()}
+  else if(d.a==="madd")addCat();
+  else if(d.mt){M.t=d.mt;M.sel="";M.ic="";drawMgr()}
+  else if(d.ic){M.ic=d.ic;drawMgr()}
+  else if(d.mdel!==undefined){if(CATS[M.t].length<=1)drawMgr("至少要保留一個大項");else if(b.dataset.arm){CATS[M.t].splice(+d.mdel,1);saveC();drawMgr()}else{b.dataset.arm=1;b.textContent="再按一次刪除"}}
+  else if(d.sdel){const[n,j]=d.sdel.split(":");CATS[M.t][+n][2].splice(+j,1);saveC();drawMgr()}
+  else if(d.v){view=d.v;$("#menu").classList.remove("on");render()}
+  else if(b.id==="add"){form={t:"e",cat:CATS.e[0][0],sub:firstSub("e",CATS.e[0][0]),expr:"",d:iso(new Date())};$("#note").value="";drawForm();$("#ent").classList.add("on")}
+  else if(d.t){form.t=d.t;form.cat=CATS[d.t][0][0];form.sub=firstSub(form.t,form.cat);drawForm()}
+  else if(d.cat!==undefined&&d.sub!==undefined){form.cat=d.cat;form.sub=d.sub;drawForm()}
+  else if(d.sub){form.sub=d.sub;drawForm()}
+  else if(d.sg){const x=tx.find(v=>String(v.id)===d.sg);if(x){$("#note").value=x.note;if(x.cat!==form.cat||(x.sub||"")!==(form.sub||"")){form.cat=x.cat;form.sub=x.sub||""}if(!form.expr)form.expr=String(x.amt);drawForm()}}
+  else if(d.k)press(d.k);
+  else if(d.d){form.d=shift(form.d,+d.d);drawForm()}
+  else if(d.sk){ST.k=d.sk;render()}
+  else if(d.pt){ST.p=d.pt;render()}
+  else if(d.ch){ST.ch=ST.ch==="pie"?"bar":"pie";render()}
+  else if(d.so){ST.so=-ST.so;render()}
+  else if(d.nv){cur.setMonth(cur.getMonth()+({y:12,"6":6}[ST.p]||1)*+d.nv);render()}
+  else if(d.day){sel=sel===d.day?null:d.day;render()}
+});
+$("#menu").addEventListener("click",e=>{if(e.target.id==="menu")$("#menu").classList.remove("on")});
+document.addEventListener("change",e=>{
+  if(e.target.id==="mp"&&e.target.value){const[y,m]=e.target.value.split("-");cur=new Date(+y,+m-1,1);sel=null;render()}
+  if(e.target.id==="dpi"&&e.target.value){form.d=e.target.value;drawForm()}
+  if((e.target.id==="cf"||e.target.id==="ct")&&e.target.value){ST[e.target.id==="cf"?"from":"to"]=e.target.value;render()}
+  if(e.target.id==="mm"){M.sel=e.target.value;drawMgr()}
+  if(e.target.id==="impf"&&e.target.files[0])importData(e.target.files[0]);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#ent").classList.remove("on");$("#menu").classList.remove("on")}});
+const THN={auto:"跟隨系統",light:"淺色",dark:"深色"};
+function curTheme(){try{const t=localStorage.getItem("bk-theme");return t==="light"||t==="dark"?t:"auto"}catch(e){return "auto"}}
+function applyTheme(t){
+  const r=document.documentElement;if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);
+  const ms=document.querySelectorAll('meta[name="theme-color"]');if(ms.length>1){ms[0].content=t==="dark"?"#1c1b19":"#fbfaf7";ms[1].content=t==="light"?"#fbfaf7":"#1c1b19"}
+  $("#themeb").textContent="外觀："+THN[t];
+}
+applyTheme(curTheme());
+render();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
