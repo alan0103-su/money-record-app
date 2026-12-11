@@ -1,8 +1,8 @@
 // 離線快取與更新：新版裝好後等使用者按「更新」才切換
-const V = "mr-2.0.0";
+const V = "mr-2.0.2";
 const FILES = ["./", "./index.html", "./css/app.css", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png",
   "./js/main.js", "./js/store.js", "./js/db.js", "./js/stats.js", "./js/state.js", "./js/util.js", "./js/calc.js", "./js/icons.js",
-  "./js/views/common.js", "./js/views/home.js", "./js/views/stats.js", "./js/views/search.js", "./js/views/settings.js", "./js/views/cats.js", "./js/views/entry.js", "./js/views/editor.js"];
+  "./js/views/common.js", "./js/views/home.js", "./js/views/stats.js", "./js/views/search.js", "./js/views/settings.js", "./js/views/cats.js", "./js/views/entry.js", "./js/views/editor.js", "./js/views/picker.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {

@@ -10,7 +10,7 @@ export function txRow(x) {
   const c = cat(x.cat), m = mainOf(c);
   const name = c ? c.name : "未分類";
   const sub = [c && m !== c ? esc(m.name) : "", x.note ? esc(x.note) : "", x.cur ? esc(curSym(x.cur) + fmtF(x.famt)) : ""].filter(Boolean).join(" · ");
-  return `<div class="row" role="button" tabindex="0" data-act="edit" data-id="${x.id}">${tile(iconOf(c), colorOf(c))}<span class="nm">${esc(name)}${x.rec ? ui("repeat", "tiny") : ""}${sub ? `<small>${sub}</small>` : ""}</span><span class="am num${x.t === "i" ? " inc" : ""}">${x.t === "i" ? "+" : "-"}$${fmt(x.amt)}</span></div>`;
+  return `<div class="row" role="button" tabindex="0" data-act="edit" data-id="${x.id}">${tile(iconOf(c), colorOf(c))}<span class="nm">${esc(name)}${x.rec ? `<span class="rtag2">${ui("repeat", "tiny")}每月</span>` : ""}${sub ? `<small>${sub}</small>` : ""}</span><span class="am num${x.t === "i" ? " inc" : ""}">${x.t === "i" ? "+" : "-"}$${fmt(x.amt)}</span></div>`;
 }
 
 export function dayList(arr, { empty = "這個月還沒有紀錄<br>按下 ＋ 記下第一筆", year = false } = {}) {

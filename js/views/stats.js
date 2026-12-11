@@ -79,7 +79,7 @@ export function html() {
   const tabs = [["m", "月"], ["6", "近六個月"], ["y", "年"], ["c", "自訂"]].map(([v, t]) => `<button data-act="pt" data-p="${v}" aria-pressed="${p === v}">${t}</button>`).join("");
   const sl = s => s.replace(/-/g, "/").slice(0, p === "6" ? 7 : 10);
   const lab = p === "m" ? ymLabel(U.month) : p === "y" ? U.month.slice(0, 4) + "年" : sl(r[0]) + " – " + sl(r[1]);
-  const nav = p === "c" ? `<div class="range"><input type="date" id="cf" value="${r[0]}" aria-label="起始日"><span>–</span><input type="date" id="ct" value="${r[1]}" aria-label="結束日"></div>`
+  const nav = p === "c" ? `<div class="range"><button data-act="pickfrom" data-v="${r[0]}" aria-label="起始日">${r[0].replace(/-/g, "/")}</button><span>–</span><button data-act="pickto" data-v="${r[1]}" aria-label="結束日">${r[1].replace(/-/g, "/")}</button></div>`
     : `<div class="mnav"><button class="ib" data-act="nv" data-n="-1" aria-label="上一期">${ui("left")}</button><span class="mon">${lab}</span><button class="ib" data-act="nv" data-n="1" aria-label="下一期">${ui("right")}</button></div>`;
   return `<header class="top center"><div class="seg">${seg}</div></header><div class="ptabs">${tabs}</div><div class="navrow">${nav}</div>` + (ST.k === "b" ? balance(r) : breakdown(ST.k, r, rp));
 }

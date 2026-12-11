@@ -4,11 +4,12 @@ import { storageMode } from "../db.js";
 import { esc, fmt, money } from "../util.js";
 import { ui, tile } from "../icons.js";
 
-export const VERSION = "2.0.0";
+export const VERSION = "2.0.2";
 
 function rules() {
-  if (!S.rules.length) return `<div class="row note">在記帳畫面打開「每月」，那筆就會每個月自動記一次（例如房租、網路費、健身房）。</div>`;
-  return [...S.rules].sort((a, b) => a.day - b.day).map(r => {
+  const add = `<button class="row addrow" data-act="addrule">${ui("plus")}<span class="nm">新增固定支出<small>房租、網路費、訂閱這類每月一樣的花費</small></span></button>`;
+  if (!S.rules.length) return add + `<div class="row note">新增後，每個月到了那一天會自動記一筆。也可以在記帳時打開「每月」。</div>`;
+  return add + [...S.rules].sort((a, b) => a.day - b.day).map(r => {
     const c = cat(r.cat);
     return `<div class="row${r.on ? "" : " off"}">${tile(iconOf(c), colorOf(c))}<span class="nm">${esc(pathOf(r.cat))}<small>每月 ${r.day} 日${r.note ? " · " + esc(r.note) : ""}${r.cur ? " · " + esc(curSym(r.cur)) + r.famt : ""}${r.on ? "" : " · 已暫停"}</small></span><span class="am num${r.t === "i" ? " inc" : ""}">${money(r.amt)}</span>
     <button class="tbtn" data-act="rtog" data-id="${esc(r.id)}">${r.on ? "暫停" : "恢復"}</button><button class="ib sm" data-act="rdel" data-id="${esc(r.id)}" aria-label="刪除這筆固定支出">${ui("trash")}</button></div>`;

@@ -11,6 +11,7 @@ import * as settings from "./views/settings.js";
 import * as cats from "./views/cats.js";
 import * as entry from "./views/entry.js";
 import * as editor from "./views/editor.js";
+import * as picker from "./views/picker.js";
 
 const VIEWS = { home, stats, search, settings, cats };
 
@@ -35,7 +36,7 @@ function openSheet(html) {
   requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add("on")));
 }
 function closeSheet() {
-  const s = $("#sheet"); s.classList.remove("on"); editor.reset();
+  const s = $("#sheet"); s.classList.remove("on"); editor.reset(); picker.reset();
   setTimeout(() => { if (!s.classList.contains("on")) { s.hidden = true; $("#sheetc").innerHTML = ""; } }, 320);
 }
 
@@ -111,6 +112,11 @@ const A = {
   ct: el => { U.catT = el.dataset.t; },
   cedit: el => { if (Date.now() - lastDrag < 450) return false; openSheet(editor.open(el.dataset.id)); return false; },
   cnew: el => { openSheet(editor.open(null, el.dataset.parent || null, U.catT)); setTimeout(() => { const i = $("#cname"); if (i) i.focus(); }, 350); return false; },
+  addrule: () => { entry.openNew("e", undefined, true); return false; },
+  pickmonth: () => { openSheet(picker.openMonth(U.month, "選擇月份", v => { U.month = v; U.sel = null; })); return false; },
+  pickdate: () => { const F = entry.state(); if (!F) return false; entry.setNote($("#note").value); openSheet(picker.openDate(F.d, "記帳日期", v => entry.setDate(v))); return false; },
+  pickfrom: el => { openSheet(picker.openDate(el.dataset.v, "起始日", v => { U.ST.from = v; if (U.ST.to && U.ST.to < v) U.ST.to = v; })); return false; },
+  pickto: el => { openSheet(picker.openDate(el.dataset.v, "結束日", v => { U.ST.to = v; if (U.ST.from && U.ST.from > v) U.ST.from = v; })); return false; },
   ecur: () => { openSheet(entry.curSheet()); return false; },
   emgr: () => { entry.close(); U.view = "cats"; U.catT = "e"; },
   shclose: () => { closeSheet(); return false; },
@@ -122,7 +128,7 @@ const A = {
 
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
-  const act = el.dataset.act, h = A[act] || entry.A[act] || editor.A[act];
+  const act = el.dataset.act, h = A[act] || entry.A[act] || editor.A[act] || picker.A[act];
   if (!h) return;
   if (el.tagName === "A") e.preventDefault();
   try {

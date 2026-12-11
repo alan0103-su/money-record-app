@@ -7,7 +7,7 @@ import { ui } from "../icons.js";
 import { dayList } from "./common.js";
 
 function monthBar() {
-  return `<header class="top"><div class="mnav"><button class="ib" data-act="mprev" aria-label="上個月">${ui("left")}</button><label class="mon">${ymLabel(U.month)}${ui("down", "sm")}<input type="month" id="mp" value="${U.month}" aria-label="選擇月份"></label><button class="ib" data-act="mnext" aria-label="下個月">${ui("right")}</button></div><button class="ib" data-act="cal" aria-label="${U.cal ? "切換成列表" : "切換成月曆"}">${ui(U.cal ? "list" : "cal")}</button></header>`;
+  return `<header class="top"><div class="mnav"><button class="ib" data-act="mprev" aria-label="上個月">${ui("left")}</button><button class="mon" data-act="pickmonth" aria-label="選擇月份，目前 ${ymLabel(U.month)}">${ymLabel(U.month)}${ui("down", "sm")}</button><button class="ib" data-act="mnext" aria-label="下個月">${ui("right")}</button></div><button class="ib" data-act="cal" aria-label="${U.cal ? "切換成列表" : "切換成月曆"}">${ui(U.cal ? "list" : "cal")}</button></header>`;
 }
 
 export function backupDue() {

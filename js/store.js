@@ -141,6 +141,7 @@ export async function init() {
   }
   S.tx = tx; S.cats = kv.cats || []; S.settings = { ...defSettings(), ...(kv.settings || {}) }; S.rules = kv.rules || [];
   reindex();
+  await tagRuleSources();
   await runRecurring();
   return db.storageMode();
 }
@@ -181,6 +182,16 @@ export async function runRecurring() {
   if (add.length) { S.tx.push(...add); await db.putTx(add); }
   if (changed) { await db.setKV({ rules: S.rules }); emit(); }
   return add.length;
+}
+// 2.0.0 建立的固定支出，第一筆沒有標記；找到它補上
+async function tagRuleSources() {
+  const fix = [];
+  S.rules.forEach(r => {
+    if (S.tx.some(x => x.rec === r.id)) return;
+    const src = S.tx.find(x => !x.rec && x.cat === r.cat && x.amt === r.amt && (x.note || "") === (r.note || "") && x.d.slice(0, 7) === r.last && +x.d.slice(8, 10) === r.day);
+    if (src) { src.rec = r.id; fix.push(src); }
+  });
+  if (fix.length) await db.putTx(fix);
 }
 export async function addRule(x) {
   const r = { id: uid(), t: x.t, cat: x.cat, amt: x.amt, note: x.note, day: +x.d.slice(8, 10), last: x.d.slice(0, 7), on: true };

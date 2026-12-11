@@ -8,9 +8,9 @@ let F = null;
 export const isOpen = () => !!F;
 export const state = () => F;
 
-export function openNew(t = "e", d) {
+export function openNew(t = "e", d, rep = false) {
   const c = firstLeaf(t);
-  F = { t, cat: c ? c.id : null, expr: "", d: d || today(), note: "", cur: "TWD", rate: 1, rep: false, fresh: false };
+  F = { t, cat: c ? c.id : null, expr: "", d: d || today(), note: "", cur: "TWD", rate: 1, rep, fresh: false };
   show_();
 }
 export function openEdit(x) {
@@ -75,7 +75,7 @@ export function render() {
     <div class="arow"><button class="curb" data-act="ecur" aria-label="切換幣別">${F.cur}</button><div class="amt num" id="amt">${amtText()}</div><input id="note" class="notein" placeholder="備註" maxlength="30" value="${esc(F.note)}" autocomplete="off" enterkeyhint="done" aria-label="備註"></div>
     <div class="conv" id="conv">${convText()}</div>
     <div class="chips" id="cps">${chips()}</div>
-    <div class="drow"><button class="ib sm" data-act="ed" data-n="-1" aria-label="前一天">${ui("left", "sm")}</button><label class="dlab"><span>${dateText()}</span><input type="date" id="dpi" value="${F.d}" aria-label="選擇日期"></label><button class="ib sm" data-act="ed" data-n="1" aria-label="後一天">${ui("right", "sm")}</button>${F.id ? (F.rec ? `<span class="rtag">${ui("repeat", "tiny")}固定</span>` : "") : `<button class="rep" data-act="erep" aria-pressed="${F.rep}">${ui("repeat", "tiny")}每月</button>`}</div>
+    <div class="drow"><button class="ib sm" data-act="ed" data-n="-1" aria-label="前一天">${ui("left", "sm")}</button><button class="dlab" data-act="pickdate" aria-label="選擇日期，目前 ${dateText()}">${dateText()}</button><button class="ib sm" data-act="ed" data-n="1" aria-label="後一天">${ui("right", "sm")}</button>${F.id ? (F.rec ? `<span class="rtag">${ui("repeat", "tiny")}固定</span>` : "") : `<button class="rep" data-act="erep" aria-pressed="${F.rep}">${ui("repeat", "tiny")}每月</button>`}</div>
     <div class="kp num">${keys.map(([k, l, c, al]) => `<button class="${c || ""}" data-act="k" data-k="${k}"${al ? ` aria-label="${al}"` : ""}>${l || k}</button>`).join("")}</div>
   </div>`;
 }
@@ -132,9 +132,8 @@ export async function save() {
   const x = { id: F.id || newTxId(), t: F.t, amt, cat: F.cat, note: $("#note").value.trim().slice(0, 30), d: F.d };
   if (F.cur !== "TWD") { x.cur = F.cur; x.famt = famt; }
   if (F.rec) x.rec = F.rec;
-  const rep = !F.id && F.rep;
+  if (!F.id && F.rep) { const r = await addRule(x); x.rec = r.id; } // 第一筆也標成固定支出
   await saveTx(x);
-  if (rep) await addRule(x);
   close();
   return x;
 }
